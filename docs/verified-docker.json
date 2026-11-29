@@ -1,0 +1,551 @@
+{
+  "runtime": "docker",
+  "recordedAt": "2026-11-29T03:13:59.808Z",
+  "results": {
+    "baseline": {
+      "version": "1.0.0",
+      "status": 200,
+      "totalCents": 3750,
+      "elapsedMs": 2.9,
+      "slot": "blue"
+    },
+    "healthy": {
+      "phase": "healthy",
+      "active": {
+        "slot": "green",
+        "releaseId": "healthy",
+        "version": "1.1.0"
+      },
+      "previous": {
+        "slot": "blue",
+        "releaseId": "stable",
+        "version": "1.0.0"
+      },
+      "runId": 1,
+      "rollbackMs": null,
+      "checks": [
+        {
+          "key": "readiness",
+          "name": "候选就绪",
+          "state": "passed",
+          "detail": "HTTP 200 · v1.1.0 · 3.8 ms"
+        },
+        {
+          "key": "candidate-smoke",
+          "name": "候选计价",
+          "state": "passed",
+          "detail": "HTTP 200 · v1.1.0 · 1250 分 · 2.3 ms"
+        },
+        {
+          "key": "public-smoke",
+          "name": "切流后计价",
+          "state": "passed",
+          "detail": "HTTP 200 · v1.1.0 · 3750 分 · 4.3 ms"
+        },
+        {
+          "key": "restore",
+          "name": "恢复验证",
+          "state": "skipped",
+          "detail": "发布正常，保留回滚槽位"
+        }
+      ],
+      "events": [
+        {
+          "sequence": 4,
+          "runId": 1,
+          "time": 1795922029045,
+          "stage": "candidate-start",
+          "level": "info",
+          "message": "在 green 槽位准备 v1.1.0。",
+          "slot": "green",
+          "version": "1.1.0",
+          "releaseId": "healthy"
+        },
+        {
+          "sequence": 5,
+          "runId": 1,
+          "time": 1795922031451,
+          "stage": "readiness",
+          "level": "success",
+          "message": "第 1/3 次就绪探测：HTTP 200 · v1.1.0 · 3.8 ms",
+          "slot": "green",
+          "version": "1.1.0",
+          "releaseId": "healthy",
+          "path": "/ready",
+          "status": 200,
+          "totalCents": null,
+          "elapsedMs": 3.8,
+          "expectedVersion": "1.1.0",
+          "via": "slot"
+        },
+        {
+          "sequence": 6,
+          "runId": 1,
+          "time": 1795922031454,
+          "stage": "candidate-smoke",
+          "level": "success",
+          "message": "1 件计价：HTTP 200 · v1.1.0 · 1250 分 · 2.3 ms",
+          "slot": "green",
+          "version": "1.1.0",
+          "releaseId": "healthy",
+          "path": "/quote?items=1",
+          "status": 200,
+          "totalCents": 1250,
+          "elapsedMs": 2.3,
+          "expectedVersion": "1.1.0",
+          "via": "slot"
+        },
+        {
+          "sequence": 7,
+          "runId": 1,
+          "time": 1795922031454,
+          "stage": "switch",
+          "level": "info",
+          "message": "公开流量已切到 green，v1.0.0 保持运行。",
+          "slot": "green",
+          "version": "1.1.0",
+          "releaseId": "healthy"
+        },
+        {
+          "sequence": 8,
+          "runId": 1,
+          "time": 1795922031458,
+          "stage": "public-smoke",
+          "level": "success",
+          "message": "3 件计价：HTTP 200 · v1.1.0 · 3750 分 · 4.3 ms",
+          "slot": "green",
+          "version": "1.1.0",
+          "releaseId": "healthy",
+          "path": "/quote?items=3",
+          "status": 200,
+          "totalCents": 3750,
+          "elapsedMs": 4.3,
+          "expectedVersion": "1.1.0",
+          "via": "gateway"
+        }
+      ],
+      "quote": {
+        "version": "1.1.0",
+        "status": 200,
+        "totalCents": 3750,
+        "elapsedMs": 1.7,
+        "slot": "green"
+      }
+    },
+    "regression": {
+      "phase": "reverted",
+      "active": {
+        "slot": "green",
+        "releaseId": "healthy",
+        "version": "1.1.0"
+      },
+      "previous": null,
+      "runId": 2,
+      "rollbackMs": 7,
+      "checks": [
+        {
+          "key": "readiness",
+          "name": "候选就绪",
+          "state": "passed",
+          "detail": "HTTP 200 · v1.2.0-rc.1 · 3.3 ms"
+        },
+        {
+          "key": "candidate-smoke",
+          "name": "候选计价",
+          "state": "passed",
+          "detail": "HTTP 200 · v1.2.0-rc.1 · 1250 分 · 1.8 ms"
+        },
+        {
+          "key": "public-smoke",
+          "name": "切流后计价",
+          "state": "failed",
+          "detail": "HTTP 503 · v1.2.0-rc.1 · 3 ms"
+        },
+        {
+          "key": "restore",
+          "name": "恢复验证",
+          "state": "passed",
+          "detail": "HTTP 200 · v1.1.0 · 3750 分 · 6 ms"
+        }
+      ],
+      "events": [
+        {
+          "sequence": 9,
+          "runId": 2,
+          "time": 1795922031464,
+          "stage": "candidate-start",
+          "level": "info",
+          "message": "在 blue 槽位准备 v1.2.0-rc.1。",
+          "slot": "blue",
+          "version": "1.2.0-rc.1",
+          "releaseId": "regression"
+        },
+        {
+          "sequence": 10,
+          "runId": 2,
+          "time": 1795922034219,
+          "stage": "readiness",
+          "level": "success",
+          "message": "第 1/3 次就绪探测：HTTP 200 · v1.2.0-rc.1 · 3.3 ms",
+          "slot": "blue",
+          "version": "1.2.0-rc.1",
+          "releaseId": "regression",
+          "path": "/ready",
+          "status": 200,
+          "totalCents": null,
+          "elapsedMs": 3.3,
+          "expectedVersion": "1.2.0-rc.1",
+          "via": "slot"
+        },
+        {
+          "sequence": 11,
+          "runId": 2,
+          "time": 1795922034220,
+          "stage": "candidate-smoke",
+          "level": "success",
+          "message": "1 件计价：HTTP 200 · v1.2.0-rc.1 · 1250 分 · 1.8 ms",
+          "slot": "blue",
+          "version": "1.2.0-rc.1",
+          "releaseId": "regression",
+          "path": "/quote?items=1",
+          "status": 200,
+          "totalCents": 1250,
+          "elapsedMs": 1.8,
+          "expectedVersion": "1.2.0-rc.1",
+          "via": "slot"
+        },
+        {
+          "sequence": 12,
+          "runId": 2,
+          "time": 1795922034220,
+          "stage": "switch",
+          "level": "info",
+          "message": "公开流量已切到 blue，v1.1.0 保持运行。",
+          "slot": "blue",
+          "version": "1.2.0-rc.1",
+          "releaseId": "regression"
+        },
+        {
+          "sequence": 13,
+          "runId": 2,
+          "time": 1795922034223,
+          "stage": "public-smoke",
+          "level": "error",
+          "message": "3 件计价：HTTP 503 · v1.2.0-rc.1 · 3 ms",
+          "slot": "blue",
+          "version": "1.2.0-rc.1",
+          "releaseId": "regression",
+          "path": "/quote?items=3",
+          "status": 503,
+          "totalCents": null,
+          "elapsedMs": 3,
+          "expectedVersion": "1.2.0-rc.1",
+          "via": "gateway",
+          "error": "批量报价服务暂不可用。"
+        },
+        {
+          "sequence": 14,
+          "runId": 2,
+          "time": 1795922034223,
+          "stage": "restore-switch",
+          "level": "warning",
+          "message": "三件计价检查失败，流量已切回 v1.1.0。",
+          "slot": "green",
+          "version": "1.1.0",
+          "releaseId": "healthy"
+        },
+        {
+          "sequence": 15,
+          "runId": 2,
+          "time": 1795922034230,
+          "stage": "restore",
+          "level": "success",
+          "message": "3 件计价：HTTP 200 · v1.1.0 · 3750 分 · 6 ms",
+          "slot": "green",
+          "version": "1.1.0",
+          "releaseId": "healthy",
+          "path": "/quote?items=3",
+          "status": 200,
+          "totalCents": 3750,
+          "elapsedMs": 6,
+          "expectedVersion": "1.1.0",
+          "via": "gateway"
+        },
+        {
+          "sequence": 16,
+          "runId": 2,
+          "time": 1795922034674,
+          "stage": "cleanup",
+          "level": "info",
+          "message": "槽位 blue 已清理。",
+          "slot": "blue",
+          "version": "1.2.0-rc.1",
+          "releaseId": "regression"
+        }
+      ],
+      "quote": {
+        "version": "1.1.0",
+        "status": 200,
+        "totalCents": 3750,
+        "elapsedMs": 2.1,
+        "slot": "green"
+      }
+    },
+    "unready": {
+      "phase": "rejected",
+      "active": {
+        "slot": "green",
+        "releaseId": "healthy",
+        "version": "1.1.0"
+      },
+      "previous": null,
+      "runId": 3,
+      "rollbackMs": null,
+      "checks": [
+        {
+          "key": "readiness",
+          "name": "候选就绪",
+          "state": "failed",
+          "detail": "HTTP 503 · v1.2.0-rc.2 · 2.3 ms"
+        },
+        {
+          "key": "candidate-smoke",
+          "name": "候选计价",
+          "state": "skipped",
+          "detail": "候选未通过，流量留在原版本"
+        },
+        {
+          "key": "public-smoke",
+          "name": "切流后计价",
+          "state": "skipped",
+          "detail": "候选未通过，流量留在原版本"
+        },
+        {
+          "key": "restore",
+          "name": "恢复验证",
+          "state": "skipped",
+          "detail": "候选未通过，流量留在原版本"
+        }
+      ],
+      "events": [
+        {
+          "sequence": 17,
+          "runId": 3,
+          "time": 1795922034681,
+          "stage": "candidate-start",
+          "level": "info",
+          "message": "在 blue 槽位准备 v1.2.0-rc.2。",
+          "slot": "blue",
+          "version": "1.2.0-rc.2",
+          "releaseId": "unready"
+        },
+        {
+          "sequence": 18,
+          "runId": 3,
+          "time": 1795922037323,
+          "stage": "readiness",
+          "level": "warning",
+          "message": "第 1/3 次就绪探测：HTTP 503 · v1.2.0-rc.2 · 3.7 ms",
+          "slot": "blue",
+          "version": "1.2.0-rc.2",
+          "releaseId": "unready",
+          "path": "/ready",
+          "status": 503,
+          "totalCents": null,
+          "elapsedMs": 3.7,
+          "expectedVersion": "1.2.0-rc.2",
+          "via": "slot",
+          "error": "新版本尚未就绪。"
+        },
+        {
+          "sequence": 19,
+          "runId": 3,
+          "time": 1795922037506,
+          "stage": "readiness",
+          "level": "warning",
+          "message": "第 2/3 次就绪探测：HTTP 503 · v1.2.0-rc.2 · 2.6 ms",
+          "slot": "blue",
+          "version": "1.2.0-rc.2",
+          "releaseId": "unready",
+          "path": "/ready",
+          "status": 503,
+          "totalCents": null,
+          "elapsedMs": 2.6,
+          "expectedVersion": "1.2.0-rc.2",
+          "via": "slot",
+          "error": "新版本尚未就绪。"
+        },
+        {
+          "sequence": 20,
+          "runId": 3,
+          "time": 1795922037689,
+          "stage": "readiness",
+          "level": "warning",
+          "message": "第 3/3 次就绪探测：HTTP 503 · v1.2.0-rc.2 · 2.3 ms",
+          "slot": "blue",
+          "version": "1.2.0-rc.2",
+          "releaseId": "unready",
+          "path": "/ready",
+          "status": 503,
+          "totalCents": null,
+          "elapsedMs": 2.3,
+          "expectedVersion": "1.2.0-rc.2",
+          "via": "slot",
+          "error": "新版本尚未就绪。"
+        },
+        {
+          "sequence": 21,
+          "runId": 3,
+          "time": 1795922037689,
+          "stage": "reject",
+          "level": "warning",
+          "message": "候选未通过，流量继续由 v1.1.0 提供。",
+          "slot": "blue",
+          "version": "1.2.0-rc.2",
+          "releaseId": "unready"
+        },
+        {
+          "sequence": 22,
+          "runId": 3,
+          "time": 1795922038147,
+          "stage": "cleanup",
+          "level": "info",
+          "message": "槽位 blue 已清理。",
+          "slot": "blue",
+          "version": "1.2.0-rc.2",
+          "releaseId": "unready"
+        }
+      ],
+      "quote": {
+        "version": "1.1.0",
+        "status": 200,
+        "totalCents": 3750,
+        "elapsedMs": 3.2,
+        "slot": "green"
+      }
+    },
+    "manual": {
+      "phase": "reverted",
+      "active": {
+        "slot": "blue",
+        "releaseId": "stable",
+        "version": "1.0.0"
+      },
+      "previous": {
+        "slot": "green",
+        "releaseId": "healthy",
+        "version": "1.1.0"
+      },
+      "runId": 6,
+      "rollbackMs": 2,
+      "checks": [
+        {
+          "key": "readiness",
+          "name": "候选就绪",
+          "state": "passed",
+          "detail": "HTTP 200 · v1.0.0 · 2.1 ms"
+        },
+        {
+          "key": "candidate-smoke",
+          "name": "候选计价",
+          "state": "passed",
+          "detail": "HTTP 200 · v1.0.0 · 3750 分 · 1.7 ms"
+        },
+        {
+          "key": "public-smoke",
+          "name": "切流后计价",
+          "state": "passed",
+          "detail": "HTTP 200 · v1.0.0 · 3750 分 · 2.5 ms"
+        },
+        {
+          "key": "restore",
+          "name": "恢复验证",
+          "state": "skipped",
+          "detail": "回滚版本已通过计价验证"
+        }
+      ],
+      "events": [
+        {
+          "sequence": 33,
+          "runId": 6,
+          "time": 1795922039798,
+          "stage": "rollback-start",
+          "level": "info",
+          "message": "检查备用槽中的 v1.0.0。",
+          "slot": "blue",
+          "version": "1.0.0",
+          "releaseId": "stable"
+        },
+        {
+          "sequence": 34,
+          "runId": 6,
+          "time": 1795922039800,
+          "stage": "readiness",
+          "level": "success",
+          "message": "第 1/3 次就绪探测：HTTP 200 · v1.0.0 · 2.1 ms",
+          "slot": "blue",
+          "version": "1.0.0",
+          "releaseId": "stable",
+          "path": "/ready",
+          "status": 200,
+          "totalCents": null,
+          "elapsedMs": 2.1,
+          "expectedVersion": "1.0.0",
+          "via": "slot"
+        },
+        {
+          "sequence": 35,
+          "runId": 6,
+          "time": 1795922039802,
+          "stage": "candidate-smoke",
+          "level": "success",
+          "message": "3 件计价：HTTP 200 · v1.0.0 · 3750 分 · 1.7 ms",
+          "slot": "blue",
+          "version": "1.0.0",
+          "releaseId": "stable",
+          "path": "/quote?items=3",
+          "status": 200,
+          "totalCents": 3750,
+          "elapsedMs": 1.7,
+          "expectedVersion": "1.0.0",
+          "via": "slot"
+        },
+        {
+          "sequence": 36,
+          "runId": 6,
+          "time": 1795922039802,
+          "stage": "rollback-switch",
+          "level": "info",
+          "message": "公开流量已切回 v1.0.0。",
+          "slot": "blue",
+          "version": "1.0.0",
+          "releaseId": "stable"
+        },
+        {
+          "sequence": 37,
+          "runId": 6,
+          "time": 1795922039804,
+          "stage": "public-smoke",
+          "level": "success",
+          "message": "3 件计价：HTTP 200 · v1.0.0 · 3750 分 · 2.5 ms",
+          "slot": "blue",
+          "version": "1.0.0",
+          "releaseId": "stable",
+          "path": "/quote?items=3",
+          "status": 200,
+          "totalCents": 3750,
+          "elapsedMs": 2.5,
+          "expectedVersion": "1.0.0",
+          "via": "gateway"
+        }
+      ],
+      "quote": {
+        "version": "1.0.0",
+        "status": 200,
+        "totalCents": 3750,
+        "elapsedMs": 1.6,
+        "slot": "blue"
+      }
+    }
+  }
+}

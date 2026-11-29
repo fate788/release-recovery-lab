@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef2f5">
+  <meta name="description" content="演练双槽发布、响应校验、故障回滚和恢复证明。">
+  <title>发布与回滚演练台</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">跳到演练台</a>
+  <header class="masthead">
+    <div class="shell mast-inner">
+      <a class="brand" href="https://fate788.github.io/personal-blog/projects/releaseops/index.html"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>发布与回滚演练台</span></a>
+      <a class="back" href="https://fate788.github.io/personal-blog/">李子衡的作品集 <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main class="shell workspace" id="workspace">
+    <div class="page-head">
+      <div>
+        <p class="context-name">服务 <span aria-hidden="true">/</span> <code>quote-service</code></p>
+        <h1>发布与流量</h1>
+      </div>
+      <span class="mode" id="mode-label"><i aria-hidden="true"></i><span>浏览器演练</span></span>
+    </div>
+
+    <section class="board" id="board" data-mode="preview" aria-label="发布操作">
+      <article class="topology">
+        <div class="topology-head">
+          <div><h2>流量拓扑</h2><p>对外请求只经过当前在线槽位。</p></div>
+          <span id="phase" class="badge" data-tone="stable">待命</span>
+        </div>
+
+        <div class="route">
+          <div class="gateway">
+            <span class="gateway-mark" aria-hidden="true"><i></i><i></i></span>
+            <div><strong>公开报价入口</strong><code id="endpoint">GET /api/probe</code></div>
+            <button id="probe" type="button" class="gateway-probe" disabled>请求报价</button>
+          </div>
+          <div class="connector" aria-hidden="true"><span></span><span></span></div>
+          <div class="slots">
+            <section class="slot" id="active-card" data-role="active" aria-label="在线槽位">
+              <div class="slot-state"><span><i aria-hidden="true"></i> 在线</span><code id="active-slot">A 槽</code></div>
+              <strong id="active-version">1.0.0</strong>
+              <p id="active-detail">承接全部公开请求</p>
+            </section>
+            <section class="slot" id="standby-card" data-role="cold" aria-label="备用槽位">
+              <div class="slot-state"><span><i aria-hidden="true"></i> <span id="standby-status">备用</span></span><code id="standby-slot">B 槽</code></div>
+              <strong id="standby-version">—</strong>
+              <p id="standby-detail">可用于准备候选版本</p>
+            </section>
+          </div>
+          <div class="probe-result" id="probe-result" aria-live="polite" data-tone="muted"><span>最近一次手动请求</span><code id="probe-value">尚未请求</code></div>
+        </div>
+      </article>
+
+      <article class="controls">
+        <div class="light-head"><h2>发布操作</h2><span id="action-state" class="subdued">从预设场景选择</span></div>
+        <fieldset id="scenarios" disabled>
+          <legend>选择场景</legend>
+          <label class="scenario" data-scenario="healthy">
+            <input type="radio" name="scenario" value="healthy" checked>
+            <span class="radio-dot" aria-hidden="true"></span>
+            <span><strong>普通发布</strong><small>通过检查后切换流量</small></span>
+            <code data-version="healthy">1.1.0</code>
+          </label>
+          <label class="scenario" data-scenario="regression">
+            <input type="radio" name="scenario" value="regression">
+            <span class="radio-dot" aria-hidden="true"></span>
+            <span><strong>发布后异常</strong><small>切流后报价校验失败</small></span>
+            <code data-version="regression">1.2.0-rc.1</code>
+          </label>
+          <label class="scenario" data-scenario="unready">
+            <input type="radio" name="scenario" value="unready">
+            <span class="radio-dot" aria-hidden="true"></span>
+            <span><strong>启动就绪失败</strong><small>候选无法通过就绪检查</small></span>
+            <code data-version="unready">1.2.0-rc.2</code>
+          </label>
+        </fieldset>
+
+        <div class="control-actions">
+          <button id="deploy" type="button" class="primary" disabled>发布候选 <span aria-hidden="true">→</span></button>
+          <button id="rollback" type="button" class="secondary" disabled>手动回滚</button>
+        </div>
+        <div class="control-foot">
+          <p id="message" aria-live="polite">正在加载演练环境。</p>
+          <button id="reset" type="button" class="text-button" disabled>重置</button>
+        </div>
+      </article>
+
+      <article class="verification">
+        <div class="light-head"><h2>发布检查</h2><span class="subdued" id="checks-summary">等待发布</span></div>
+        <ol class="checklist" id="checks" aria-label="检查项"></ol>
+        <p class="recovery" id="recovery" hidden><span>回滚耗时</span><strong id="recovery-time"></strong></p>
+      </article>
+
+      <article class="journal">
+        <div class="light-head"><h2>操作记录</h2><button class="text-button proof" id="download-proof" type="button" disabled>导出凭证 <span aria-hidden="true">↓</span></button></div>
+        <div class="journal-body">
+          <p id="empty-events" class="empty-events">发起发布或请求报价后，记录会出现在这里。</p>
+          <ol id="events" aria-label="事件时间线"></ol>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer"><span id="environment-footnote">浏览器演练使用模拟槽位和响应。</span><a href="https://fate788.github.io/personal-blog/projects/releaseops/index.html">项目说明 <span aria-hidden="true">↗</span></a></footer>
+    <noscript>请启用 JavaScript 后打开演练台。</noscript>
+  </main>
+</body>
+</html>
